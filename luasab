@@ -1,0 +1,196 @@
+repeat task.wait() until game:IsLoaded()
+
+------------------------------------------------
+-- SERVICES
+------------------------------------------------
+local TweenService = game:GetService("TweenService")
+local parent = (gethui and gethui()) or game.CoreGui
+
+pcall(function()
+    parent:FindFirstChild("PoseriaHub"):Destroy()
+    parent:FindFirstChild("PoseriaLoader"):Destroy()
+end)
+
+------------------------------------------------
+-- UNIVERSAL LOADER FUNCTION (ANIMATED BAR)
+------------------------------------------------
+local function createLoader(text, duration)
+
+    local gui = Instance.new("ScreenGui", parent)
+    gui.Name = "PoseriaLoaderTemp"
+
+    local frame = Instance.new("Frame", gui)
+    frame.Size = UDim2.new(0,260,0,70)
+    frame.Position = UDim2.new(0.5,-130,0,-80)
+    frame.BackgroundColor3 = Color3.fromRGB(18,18,25)
+    frame.BackgroundTransparency = 0
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,15)
+
+    local stroke = Instance.new("UIStroke", frame)
+    stroke.Color = Color3.fromRGB(170,0,255)
+
+    local label = Instance.new("TextLabel", frame)
+    label.Size = UDim2.new(1,0,0,35)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 14
+    label.TextColor3 = Color3.fromRGB(200,150,255)
+
+    local barBG = Instance.new("Frame", frame)
+    barBG.Size = UDim2.new(0.85,0,0,8)
+    barBG.Position = UDim2.new(0.075,0,1,-18)
+    barBG.BackgroundColor3 = Color3.fromRGB(40,40,50)
+    Instance.new("UICorner", barBG).CornerRadius = UDim.new(1,0)
+
+    local bar = Instance.new("Frame", barBG)
+    bar.Size = UDim2.new(0,0,1,0)
+    bar.BackgroundColor3 = Color3.fromRGB(170,0,255)
+    Instance.new("UICorner", bar).CornerRadius = UDim.new(1,0)
+
+    -- Slide Down Animation
+    TweenService:Create(frame,TweenInfo.new(0.4,Enum.EasingStyle.Quad),{
+        Position = UDim2.new(0.5,-130,0,20)
+    }):Play()
+
+    -- Progress Animation
+    TweenService:Create(bar,TweenInfo.new(duration,Enum.EasingStyle.Linear),{
+        Size = UDim2.new(1,0,1,0)
+    }):Play()
+
+    task.wait(duration)
+
+    -- Slide Up
+    TweenService:Create(frame,TweenInfo.new(0.4,Enum.EasingStyle.Quad),{
+        Position = UDim2.new(0.5,-130,0,-80)
+    }):Play()
+
+    task.wait(0.4)
+    gui:Destroy()
+end
+
+------------------------------------------------
+-- 5 SECOND STARTUP LOADER
+------------------------------------------------
+createLoader("Loading Poseria Hub...",5)
+
+------------------------------------------------
+-- MAIN GUI
+------------------------------------------------
+local gui = Instance.new("ScreenGui", parent)
+gui.Name = "PoseriaHub"
+gui.ResetOnSpawn = false
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,330,0,260)
+main.Position = UDim2.new(0.5,-165,0.5,-130)
+main.BackgroundColor3 = Color3.fromRGB(15,15,20)
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,20)
+
+local stroke = Instance.new("UIStroke", main)
+stroke.Color = Color3.fromRGB(170,0,255)
+stroke.Thickness = 2
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundTransparency = 1
+title.Text = "Poseria Hub"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(200,150,255)
+
+------------------------------------------------
+-- TOGGLE CREATOR
+------------------------------------------------
+local function createToggle(text, order)
+
+    local holder = Instance.new("Frame", main)
+    holder.Size = UDim2.new(0.9,0,0,45)
+    holder.Position = UDim2.new(0.05,0,0,45 + (order * 50))
+    holder.BackgroundColor3 = Color3.fromRGB(25,25,30)
+    Instance.new("UICorner", holder).CornerRadius = UDim.new(0,12)
+
+    local label = Instance.new("TextLabel", holder)
+    label.Size = UDim2.new(0.6,0,1,0)
+    label.Position = UDim2.new(0.05,0,0,0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 14
+    label.TextColor3 = Color3.new(1,1,1)
+    label.TextXAlignment = Enum.TextXAlignment.Left
+
+    local toggle = Instance.new("TextButton", holder)
+    toggle.Size = UDim2.new(0,45,0,22)
+    toggle.Position = UDim2.new(1,-60,0.5,-11)
+    toggle.BackgroundColor3 = Color3.fromRGB(60,60,70)
+    toggle.Text = ""
+    Instance.new("UICorner", toggle).CornerRadius = UDim.new(1,0)
+
+    local circle = Instance.new("Frame", toggle)
+    circle.Size = UDim2.new(0,18,0,18)
+    circle.Position = UDim2.new(0,2,0.5,-9)
+    circle.BackgroundColor3 = Color3.fromRGB(200,200,200)
+    Instance.new("UICorner", circle).CornerRadius = UDim.new(1,0)
+
+    local enabled = false
+
+    toggle.MouseButton1Click:Connect(function()
+        enabled = not enabled
+
+        if enabled then
+            TweenService:Create(toggle,TweenInfo.new(0.2),{
+                BackgroundColor3 = Color3.fromRGB(170,0,255)
+            }):Play()
+
+            TweenService:Create(circle,TweenInfo.new(0.2),{
+                Position = UDim2.new(1,-20,0.5,-9)
+            }):Play()
+
+            -- 3s animated loader
+            createLoader(text .. " Enabled",3)
+
+            -- Extra 10s for Freeze Trade
+            if text == "Freeze Trade" then
+                createLoader("Freeze Trade Initializing...",10)
+            end
+        else
+            TweenService:Create(toggle,TweenInfo.new(0.2),{
+                BackgroundColor3 = Color3.fromRGB(60,60,70)
+            }):Play()
+
+            TweenService:Create(circle,TweenInfo.new(0.2),{
+                Position = UDim2.new(0,2,0.5,-9)
+            }):Play()
+        end
+    end)
+end
+
+------------------------------------------------
+-- FEATURES
+------------------------------------------------
+createToggle("Auto Accept Trade",0)
+createToggle("Freeze Trade",1)
+createToggle("Decline Trade",2)
+createToggle("Fast Trade",3)
+
+------------------------------------------------
+-- FLOATING BUTTON
+------------------------------------------------
+local miniToggle = Instance.new("TextButton", gui)
+miniToggle.Size = UDim2.new(0,40,0,40)
+miniToggle.Position = UDim2.new(0,15,0.5,-20)
+miniToggle.BackgroundColor3 = Color3.fromRGB(170,0,255)
+miniToggle.Text = "P"
+miniToggle.Font = Enum.Font.GothamBold
+miniToggle.TextSize = 18
+miniToggle.TextColor3 = Color3.new(1,1,1)
+miniToggle.Active = true
+miniToggle.Draggable = true
+Instance.new("UICorner", miniToggle).CornerRadius = UDim.new(1,0)
+
+miniToggle.MouseButton1Click:Connect(function()
+    main.Visible = not main.Visible
+end)
